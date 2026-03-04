@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>3D PDF Flipbook</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js"></script>
+
+<style>
+body{ margin:0; background:#f0f0f0; font-family:Arial; text-align:center; }
+#controls{ margin-top:20px; }
+canvas{ border:1px solid #ccc; margin-top:15px; max-width:100%; }
+button{ padding:10px 20px; margin:10px; cursor:pointer; font-size:16px;}
+</style>
+</head>
+<body>
+
+<h2>My 3D PDF Flipbook</h2>
+
+<div id="controls">
+  <button id="prev">⬅ Previous</button>
+  <button id="next">Next ➡</button>
+</div>
+
+<canvas id="pdf-render"></canvas>
+
+<script>
+const url = 'book.pdf';
+let pdfDoc = null, pageNum = 1, scale = 1.5;
+const canvas = document.getElementById('pdf-render');
+const ctx = canvas.getContext('2d');
+
+pdfjsLib.getDocument(url).promise.then(pdf => {
+    pdfDoc = pdf;
+    renderPage(pageNum);
+});
+
+function renderPage(num) {
+    pdfDoc.getPage(num).then(page => {
+        const viewport = page.getViewport({ scale });
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        page.render({ canvasContext: ctx, viewport });
+    });
+}
+
+document.getElementById('next').addEventListener('click', () => {
+    if (pageNum < pdfDoc.numPages) {
+        pageNum++;
+        renderPage(pageNum);
+    }
+});
+
+document.getElementById('prev').addEventListener('click', () => {
+    if (pageNum > 1) {
+        pageNum--;
+        renderPage(pageNum);
+    }
+});
+</script>
+
+</body>
+</html>
